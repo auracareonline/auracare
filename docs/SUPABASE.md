@@ -129,7 +129,7 @@ verify you can decrypt one journal row afterwards.
 Prisma connects with the service/owner role, so RLS is bypassed by design. Enabling RLS would
 give a false sense of protection while changing nothing, because the Express API — not
 `supabase-js` — is the enforcement point. Authorisation already lives in middleware
-(`authenticate`, `seniorAdminOnly`, `canAccessCommunity`). If RLS ever appears in the security
+(`authenticate`, `seniorAdminOnly`, moderator role checks). If RLS ever appears in the security
 story, it must come with moving reads to the client, which this project deliberately does not do.
 
 ### 1.9 State of the current migration
@@ -159,7 +159,7 @@ The current implementation is roughly 1,100 lines and is where the safeguarding 
 - refresh **rotation with reuse detection** (`familyId`, `jti`)
 - consent records with hashed IPs and policy version
 - guardian consent for minors, hard refusal under 13
-- `ageBand` derivation feeding community isolation
+- `ageBand` derivation feeding minor/guardian rules
 - audit chain entries on registration and login events
 
 Most of the 70 API tests exercise this behaviour.

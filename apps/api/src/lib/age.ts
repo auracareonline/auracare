@@ -18,27 +18,6 @@ export function ageBandFromDob(dateOfBirth: Date, now = new Date()): { ageBand: 
   return { ageBand: "adult", isMinor: false, age };
 }
 
-/**
- * Community isolation rule.
- *
- * A community is either an adult environment or a minor environment — never
- * both. If a community is misconfigured with a mixed audience, it is closed to
- * everyone rather than risking contact between minors and unknown adults.
- * Minors only ever enter communities that explicitly include their own band.
- */
-export function canAccessCommunity(
-  userAgeBand: AgeBand,
-  communityAgeBands: AgeBand[],
-): boolean {
-  if (communityAgeBands.length === 0) return false;
-
-  const hasAdult = communityAgeBands.includes("adult");
-  const hasMinorBand = communityAgeBands.some((band) => band !== "adult");
-  if (hasAdult && hasMinorBand) return false;
-
-  return communityAgeBands.includes(userAgeBand);
-}
-
 export function checkDateLocal(now = new Date()): string {
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
 }

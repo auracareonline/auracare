@@ -22,6 +22,12 @@ export const registerSchema = z
       .max(40, "Display name must be 40 characters or fewer")
       .regex(/^[\p{L}\p{N} _.-]+$/u, "Display name contains unsupported characters"),
     dateOfBirth: z.string().date("Enter a valid date"),
+    /**
+     * What kind of account is being created. Only "user" and "specialist" are
+     * selectable here; staff roles are assigned by a Super Admin and can never
+     * be self-selected at signup.
+     */
+    accountType: z.enum(["user", "specialist"]).default("user"),
     acceptedTerms: z.literal(true, { errorMap: () => ({ message: "You must accept the terms" }) }),
     acceptedPrivacy: z.literal(true, {
       errorMap: () => ({ message: "You must accept the privacy policy" }),
@@ -43,7 +49,14 @@ export const registerSchema = z
         message: "AuraCare does not currently offer accounts to children under 13",
       });
     }
-    if (age < 18 && !value.guardianEmail) {
+    if (value.accountType === "specialist" && age < 18) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["dateOfBirth"],
+        message: "Specialist accounts are for adults aged 18 and over",
+      });
+    }
+    if (value.accountType === "user" && age < 18 && !value.guardianEmail) {
       ctx.addIssue({
         code: "custom",
         path: ["guardianEmail"],

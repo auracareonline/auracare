@@ -103,7 +103,7 @@ class _CirclesScreenState extends ConsumerState<CirclesScreen> {
           ),
           children: [
             Text(
-              'You only see spaces that match your age group. Moderated, always.',
+              'Every circle is open to all members aged 13 and over. Moderated, always.',
               style: AuraText.small,
             ),
             const SizedBox(height: AuraSpace.lg),
@@ -130,7 +130,7 @@ class _CirclesScreenState extends ConsumerState<CirclesScreen> {
                     icon: Icons.groups_outlined,
                     title: 'No circles available',
                     description:
-                        'Circles open for your age group will appear here.',
+                        'Circles will appear here once they are created.',
                   );
                 }
                 return Column(
@@ -151,8 +151,8 @@ class _CirclesScreenState extends ConsumerState<CirclesScreen> {
             const SizedBox(height: AuraSpace.lg),
             const AuraNotice(
               message:
-                  'AuraCare places minors and adults in separate communities. If a '
-                  'community is ever misconfigured for both, it is closed to everyone.',
+                  'AuraCircles are shared by all members. Use reporting and blocking '
+                  'if anything feels off — moderators review every report.',
             ),
           ],
         ),

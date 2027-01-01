@@ -70,7 +70,7 @@ Demo accounts (password `AuraCare!Demo1`):
 | Guarantee | How it is enforced |
 |---|---|
 | Journals are private | AES-256-GCM at rest. **No admin or moderator route reads them** — a structural absence, not a permission flag. |
-| Minors and adults never share a space | `canAccessCommunity()` closes any mixed-audience community to everyone. Applied to feeds, detail, joining, posting, comments *and* reporting. |
+| Communities are shared and moderated | All members aged 13+ use the same AuraCircles, with reporting, blocking and moderation enabled on every surface. |
 | Under-18s have guardian consent | Registration requires a guardian email; under-13 is refused. |
 | Support preference is respected | `supportPreference` is a required, non-null database column returned with every post. |
 | Demonstration specialists can't be booked | `POST /api/appointments` returns 403 for `isDemo`, and the verify endpoint refuses to approve demo profiles. |
@@ -108,7 +108,7 @@ python3 scripts/verify-integration.py            # 20 live cross-platform checks
 ```
 
 Covers: registration, minor rules, refresh-token rotation and reuse detection, password-reset
-session invalidation, forged-token rejection, age isolation (including mixed-audience closure),
+session invalidation, forged-token rejection, shared community access,
 support-preference enforcement, moderation propagation, journal encryption and owner-only access,
 moderator/financial separation, specialist booking gates, double-booking prevention, notification
 preferences, survey PII stripping, and honest statistics.

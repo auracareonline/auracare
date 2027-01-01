@@ -307,6 +307,7 @@ class ApiClient {
     required String dateOfBirth,
     required bool acceptedTerms,
     required bool acceptedPrivacy,
+    String accountType = 'user',
     String? guardianEmail,
   }) async {
     final map = await _send(
@@ -317,6 +318,7 @@ class ApiClient {
         'password': password,
         'displayName': displayName.trim(),
         'dateOfBirth': dateOfBirth,
+        'accountType': accountType,
         'acceptedTerms': acceptedTerms,
         'acceptedPrivacy': acceptedPrivacy,
         if (guardianEmail != null && guardianEmail.isNotEmpty)
@@ -995,7 +997,6 @@ class Community {
     required this.name,
     required this.description,
     required this.category,
-    required this.ageBands,
     required this.memberCount,
     required this.postCount,
     required this.isMember,
@@ -1007,7 +1008,6 @@ class Community {
   final String name;
   final String description;
   final String category;
-  final List<String> ageBands;
   final int memberCount;
   final int postCount;
   final bool isMember;
@@ -1019,9 +1019,6 @@ class Community {
     name: json['name'] as String,
     description: json['description'] as String? ?? '',
     category: json['category'] as String? ?? '',
-    ageBands: (json['ageBands'] as List<dynamic>? ?? const [])
-        .map((e) => e as String)
-        .toList(growable: false),
     memberCount: json['memberCount'] as int? ?? 0,
     postCount: json['postCount'] as int? ?? 0,
     isMember: json['isMember'] as bool? ?? false,

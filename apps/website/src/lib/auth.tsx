@@ -20,6 +20,7 @@ export interface RegisterPayload {
   password: string;
   displayName: string;
   dateOfBirth: string;
+  accountType?: "user" | "specialist";
   acceptedTerms: boolean;
   acceptedPrivacy: boolean;
   guardianEmail?: string;

@@ -58,12 +58,9 @@ void main() {
       ], contains(post.supportPreference));
     }
 
-    // Communities are age-filtered for an adult account
+    // Communities are shared by every member
     final communities = await api.communities();
     expect(communities, isNotEmpty);
-    for (final community in communities) {
-      expect(community.ageBands, contains('adult'));
-    }
 
     // Membership reflects the honest pricing state
     final membership = await api.membership();
@@ -77,24 +74,28 @@ void main() {
     await api.logout();
   });
 
-  test('minor account cannot see adult communities', () async {
+  test('adults and minors receive the same shared communities', () async {
     if (!apiUp) return;
 
-    final tokens = TokenStore(backend: MemoryTokenBackend());
-    final api = ApiClient(tokens: tokens);
-    await api.login('diya@example.com', 'AuraCare!Demo1');
+    final adultTokens = TokenStore(backend: MemoryTokenBackend());
+    final adultApi = ApiClient(tokens: adultTokens);
+    await adultApi.login('aria@example.com', 'AuraCare!Demo1');
+    final adultCommunities = await adultApi.communities();
+    await adultApi.logout();
 
-    final communities = await api.communities();
-    expect(communities, isNotEmpty);
-    for (final community in communities) {
-      expect(
-        community.ageBands,
-        isNot(contains('adult')),
-        reason: 'A minor must never receive an adult community',
-      );
-    }
+    final teenTokens = TokenStore(backend: MemoryTokenBackend());
+    final teenApi = ApiClient(tokens: teenTokens);
+    await teenApi.login('diya@example.com', 'AuraCare!Demo1');
+    final teenCommunities = await teenApi.communities();
 
-    await api.logout();
+    expect(teenCommunities, isNotEmpty);
+    expect(
+      teenCommunities.map((c) => c.slug).toSet(),
+      equals(adultCommunities.map((c) => c.slug).toSet()),
+      reason: 'communities are shared by adults and minors',
+    );
+
+    await teenApi.logout();
   });
 
   test(

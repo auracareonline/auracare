@@ -8,7 +8,6 @@ import { asyncHandler } from "../middleware/error.js";
 import { ok, created } from "../lib/http.js";
 import { badRequest, conflict } from "../lib/errors.js";
 import { recordAudit } from "../lib/auditLog.js";
-import { canAccessCommunity } from "../lib/age.js";
 import { reportLimiter } from "../middleware/rateLimit.js";
 
 export const reportsRouter: Router = Router();
@@ -35,11 +34,8 @@ reportsRouter.post(
     if (targetType === "post") {
       const post = await prisma.post.findUnique({
         where: { id: targetId },
-        include: { community: { select: { ageBands: true } } },
       });
-      // Age gate first: a minor must not be able to confirm that adult post
-      // IDs exist, nor report content they are not permitted to see.
-      if (!post || !canAccessCommunity(req.user!.ageBand, post.community.ageBands)) {
+      if (!post) {
         throw badRequest("That post is no longer available.");
       }
       if (post.isRemoved) throw badRequest("That post is no longer available.");
@@ -48,9 +44,8 @@ reportsRouter.post(
     if (targetType === "comment") {
       const comment = await prisma.comment.findUnique({
         where: { id: targetId },
-        include: { post: { include: { community: { select: { ageBands: true } } } } },
       });
-      if (!comment || !canAccessCommunity(req.user!.ageBand, comment.post.community.ageBands)) {
+      if (!comment) {
         throw badRequest("That comment is no longer available.");
       }
       if (comment.isRemoved) throw badRequest("That comment is no longer available.");

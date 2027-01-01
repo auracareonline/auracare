@@ -97,9 +97,9 @@ def main():
 
     print("\n── 4. Member joins a circle and posts from MOBILE ────────────")
     status, communities = req("/api/communities", token=mobile_token, client="auracare-mobile")
-    adult = [c for c in communities["data"] if c["ageBands"] == ["adult"]]
-    check("Mobile receives adult communities only", len(adult) > 0)
-    community = adult[0]
+    shared = communities["data"]
+    check("Mobile receives the shared communities", len(shared) > 0)
+    community = shared[0]
 
     status, _ = req(
         f"/api/communities/{community['slug']}/join",

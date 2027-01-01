@@ -75,7 +75,7 @@ export default function CirclesPage() {
           <div>
             <h1 className="font-display text-3xl font-semibold tracking-tight text-foreground">AuraCircles</h1>
             <p className="mt-1 text-sm text-muted-foreground">
-              You only see circles that match your age group. Every space is moderated.
+              Every circle is open to all members aged 13 and over. Every space is moderated.
             </p>
           </div>
         </div>
@@ -88,7 +88,7 @@ export default function CirclesPage() {
 
         <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_1.2fr]">
           <div className="space-y-4">
-            <h2 className="text-sm font-semibold text-foreground">Available to you</h2>
+            <h2 className="text-sm font-semibold text-foreground">All circles</h2>
             {communities.isLoading &&
               Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-32" />)}
 

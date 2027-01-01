@@ -81,7 +81,7 @@ done (unsafe or unverifiable)
 - ✅ Demonstration data labelled
 - ✅ User management: list, search, filters, status, restrictions, deletion requests
 - ✅ Least privilege — no journal access for any staff role
-- ✅ AuraCircles: create, edit, archive, view activity, guidelines, single-audience enforcement
+- ✅ AuraCircles: create, edit, archive, view activity, guidelines; shared by all members aged 13+
 - ✅ Moderation: queue, categories, target preview, review status, notes, actions, escalation
 - ✅ Tamper-evident moderation history (hash chain + verify endpoint)
 - ✅ Specialist management: applications, credentials, approve/reject, suspend
@@ -117,7 +117,7 @@ done (unsafe or unverifiable)
 - ✅ Data retention: soft delete + journal purge path
 - ✅ Account deletion workflow with password confirmation
 - ✅ Consent records with version, timestamp, hashed IP
-- ✅ Minor-specific safeguards (age bands, isolated communities)
+- ✅ Minor-specific safeguards (age bands, guardian consent, moderated shared communities)
 - ✅ Guardian consent: dedicated single-use token, emailed link, `/guardian-consent` page, enrolment blocked until granted, resend endpoint. Consent is only ever written by the guardian, never by the member's client
 - ✅ Private journals encrypted and structurally inaccessible to staff
 - ✅ Sensitive data absent from public APIs and analytics

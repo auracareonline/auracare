@@ -30,14 +30,14 @@ export function AuthShell({
             <em className="text-aura italic">listening.</em>
           </h2>
           <p className="mt-4 max-w-sm text-sm leading-relaxed text-muted-foreground">
-            AuraCare keeps your reflections private, separates spaces by age, and makes reporting as
-            easy as posting.
+            AuraCare keeps your reflections private, moderates every shared space, and makes reporting
+            as easy as posting.
           </p>
 
           <div className="mt-8 space-y-3">
             {[
               "Encrypted journals — readable only by you",
-              "Moderated, age-appropriate communities",
+              "Moderated communities for members aged 13+",
               "Essential safety features on every plan",
             ].map((item) => (
               <p key={item} className="flex items-start gap-2.5 text-sm text-foreground/75">

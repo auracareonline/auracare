@@ -21,7 +21,7 @@ Interactive docs: **`/api/docs`** · Raw OpenAPI JSON: **`/api/openapi.json`**
 
 **Error codes:** `VALIDATION_ERROR` · `UNAUTHORIZED` · `FORBIDDEN` · `NOT_FOUND` · `CONFLICT` ·
 `RATE_LIMITED` · `ACCOUNT_SUSPENDED` · `ACCOUNT_RESTRICTED` · `EMAIL_NOT_VERIFIED` ·
-`CONSENT_REQUIRED` · `AGE_RESTRICTED` · `TOKEN_INVALID` · `TOKEN_EXPIRED` · `INTERNAL_ERROR`
+`CONSENT_REQUIRED` · `TOKEN_INVALID` · `TOKEN_EXPIRED` · `INTERNAL_ERROR`
 
 **Authentication.** `Authorization: Bearer <accessToken>` on every protected route. Access tokens
 live 15 minutes. Refresh with `POST /api/auth/refresh`, which also rotates the refresh token.
@@ -36,7 +36,7 @@ Clients send `X-Client: auracare-website | auracare-mobile | auracare-admin` for
 
 | Method | Path | Auth | Description |
 |---|---|:--:|---|
-| POST | `/register` | — | Create account. Requires `acceptedTerms` + `acceptedPrivacy`. Under-18 requires `guardianEmail`. Under-13 refused. |
+| POST | `/register` | — | Create account. `accountType` is `user` (default) or `specialist`. Requires `acceptedTerms` + `acceptedPrivacy`. Under-18 normal users require `guardianEmail`; specialist accounts must be 18+. Under-13 refused. |
 | POST | `/login` | — | Returns user + tokens. Identical failure message for unknown email and wrong password. |
 | POST | `/refresh` | cookie/body | Rotates tokens. Reuse of a rotated token revokes the whole family. |
 | POST | `/logout` | — | Revokes the refresh family. |
@@ -70,18 +70,18 @@ Clients send `X-Client: auracare-website | auracare-mobile | auracare-admin` for
 
 | Method | Path | Auth | Description |
 |---|---|:--:|---|
-| GET | `/` | ✅ | Communities visible to **your age band only**. |
-| GET | `/:slug` | ✅ | Detail. `403 AGE_RESTRICTED` outside your band. |
-| POST | `/:slug/join` | ✅ | Join an eligible community. |
+| GET | `/` | ✅ | All shared communities (open to every member aged 13+). |
+| GET | `/:slug` | ✅ | Community detail. |
+| POST | `/:slug/join` | ✅ | Join a community. |
 | DELETE | `/:slug/leave` | ✅ | Leave. |
 | POST | `/` | moderator+ | Create a community. |
 | PATCH | `/:id` | moderator+ | Update. |
 | POST | `/:id/moderators` | moderator+ | Assign a moderator. |
 | DELETE | `/:id` | moderator+ | Archive (soft). |
 
-**Age isolation rule:** a community with both `adult` and a teen band is closed to *everyone*.
-Adults never see teen circles; teens never see adult circles; a 13–15 member cannot enter a
-16–17 circle.
+**Shared communities:** AuraCircles are common to all members aged 13 and over. There is no
+per-community audience restriction; safety comes from moderation, reporting and blocking. Minor
+accounts still require guardian consent before they can post.
 
 ---
 

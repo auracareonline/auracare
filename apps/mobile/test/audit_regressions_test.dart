@@ -73,14 +73,29 @@ void main() {
   group('Registration age gate', () {
     testWidgets('an under-13 date of birth blocks submission', (tester) async {
       await pump(tester, const RegisterScreen());
-      final fields = find.byType(AuraInput);
+      Finder inputWithPlaceholder(String placeholder) => find.byWidgetPredicate(
+        (w) => w is AuraInput && w.placeholder == placeholder,
+      );
 
-      await tester.enterText(fields.at(0), 'Child');
-      await tester.enterText(fields.at(1), 'child@example.com');
-      await tester.enterText(fields.at(2), 'AuraCare!Demo1');
+      await tester.enterText(inputWithPlaceholder('Aria'), 'Child');
+      await tester.enterText(
+        inputWithPlaceholder('you@example.com'),
+        'child@example.com',
+      );
+      await tester.enterText(
+        inputWithPlaceholder('••••••••••'),
+        'AuraCare!Demo1',
+      );
+      final dob = inputWithPlaceholder('2004-06-15');
+      await tester.scrollUntilVisible(
+        dob,
+        120,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
       // Well under 13. Previously this fell through as an adult, so the guardian
       // field never appeared and the account was submittable.
-      await tester.enterText(fields.at(3), '2020-01-01');
+      await tester.enterText(dob, '2020-01-01');
       await tester.pump();
 
       await tester.drag(find.byType(Scrollable).first, const Offset(0, -400));

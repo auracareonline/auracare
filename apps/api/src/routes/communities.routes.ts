@@ -5,8 +5,7 @@ import { authenticate, requireActive, requireModerator } from "../middleware/aut
 import { validate } from "../middleware/validate.js";
 import { asyncHandler } from "../middleware/error.js";
 import { ok, created, noContent } from "../lib/http.js";
-import { ageRestricted, conflict, notFound, forbidden } from "../lib/errors.js";
-import { canAccessCommunity } from "../lib/age.js";
+import { conflict, notFound, forbidden } from "../lib/errors.js";
 import { recordAudit } from "../lib/auditLog.js";
 
 export const communitiesRouter: Router = Router();
@@ -34,17 +33,15 @@ communitiesRouter.get(
     });
 
     const joined = await membershipSet(user.id);
-    const visible = communities.filter((c) => canAccessCommunity(user.ageBand, c.ageBands));
 
     return ok(
       res,
-      visible.map((c) => ({
+      communities.map((c) => ({
         id: c.id,
         slug: c.slug,
         name: c.name,
         description: c.description,
         category: c.category,
-        ageBands: c.ageBands,
         memberCount: c._count.memberships,
         postCount: c._count.posts,
         isMember: joined.has(c.id),
@@ -65,9 +62,6 @@ communitiesRouter.get(
       },
     });
     if (!community) throw notFound("That community does not exist.");
-    if (!canAccessCommunity(req.user!.ageBand, community.ageBands)) {
-      throw ageRestricted("This community is not available for your age group.");
-    }
     const membership = await prisma.communityMembership.findUnique({
       where: { communityId_userId: { communityId: community.id, userId: req.user!.id } },
     });
@@ -78,7 +72,6 @@ communitiesRouter.get(
       name: community.name,
       description: community.description,
       category: community.category,
-      ageBands: community.ageBands,
       memberCount: community._count.memberships,
       postCount: community._count.posts,
       isMember: Boolean(membership),
@@ -95,9 +88,6 @@ communitiesRouter.post(
     const community = await prisma.community.findUnique({ where: { slug: req.params.slug } });
     if (!community) throw notFound("That community does not exist.");
     if (community.isArchived) throw conflict("This community has been archived.");
-    if (!canAccessCommunity(req.user!.ageBand, community.ageBands)) {
-      throw ageRestricted("This community is not available for your age group.");
-    }
 
     await prisma.communityMembership.upsert({
       where: { communityId_userId: { communityId: community.id, userId: req.user!.id } },

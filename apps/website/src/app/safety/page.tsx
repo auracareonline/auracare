@@ -172,8 +172,8 @@ export default async function SafetyPage() {
             <div className="grid gap-5 sm:grid-cols-2">
               {[
                 {
-                  title: "Separate spaces",
-                  text: "Adults and minors are never placed in the same community. A community cannot be configured for both.",
+                  title: "Shared, closely moderated spaces",
+                  text: "AuraCircles are open to all members aged 13 and over. Every circle has written guidelines, an assigned moderator, and reporting and blocking built in.",
                 },
                 {
                   title: "Guardian consent",
@@ -190,8 +190,8 @@ export default async function SafetyPage() {
                   text: "AuraCare has no open messaging: you cannot be messaged by an adult you have not chosen. Conversations exist only inside a confirmed session with a credential-verified specialist, close automatically after the follow-up window, and are visible to our safeguarding team.",
                 },
                 {
-                  title: "Smaller, closer moderation",
-                  text: "Teen spaces are smaller and moderated more actively, with escalation for safeguarding concerns.",
+                  title: "Safeguarding escalation",
+                  text: "Reports that suggest someone may be at risk skip the queue and alert moderators and admins immediately.",
                 },
               ].map((item) => (
                 <div key={item.title} className="rounded-md border border-border bg-card/60 p-4">

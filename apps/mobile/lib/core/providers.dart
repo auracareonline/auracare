@@ -215,6 +215,7 @@ class AuthController extends Notifier<AuthState> {
     required String dateOfBirth,
     required bool acceptedTerms,
     required bool acceptedPrivacy,
+    String accountType = 'user',
     String? guardianEmail,
   }) async {
     state = state.copyWith(isLoading: true, clearError: true);
@@ -228,6 +229,7 @@ class AuthController extends Notifier<AuthState> {
             dateOfBirth: dateOfBirth,
             acceptedTerms: acceptedTerms,
             acceptedPrivacy: acceptedPrivacy,
+            accountType: accountType,
             guardianEmail: guardianEmail,
           );
       state = AuthState(user: result.user, isLoading: false);

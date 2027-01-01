@@ -147,7 +147,7 @@ export function buildOpenApiDocument() {
           tags: ["Auth"],
           summary: "Create an account",
           description:
-            "Requires terms + privacy consent. Accounts under 18 require a guardian email. Under-13 registration is refused.",
+            "Requires terms + privacy consent. Choose accountType user or specialist; specialist accounts must be 18+. Accounts under 18 require a guardian email. Under-13 registration is refused.",
           requestBody: {
             required: true,
             content: {
@@ -160,6 +160,7 @@ export function buildOpenApiDocument() {
                     password: { type: "string", minLength: 10 },
                     displayName: { type: "string" },
                     dateOfBirth: { type: "string", format: "date" },
+                    accountType: { type: "string", enum: ["user", "specialist"], default: "user" },
                     acceptedTerms: { type: "boolean" },
                     acceptedPrivacy: { type: "boolean" },
                     guardianEmail: { type: "string", format: "email" },
@@ -212,7 +213,7 @@ export function buildOpenApiDocument() {
       "/api/users/me/blocks": { get: { tags: ["Users"], summary: "Blocked members", security: [bearer] } },
 
       "/api/communities": {
-        get: { tags: ["Communities"], summary: "List communities visible to my age band", security: [bearer] },
+        get: { tags: ["Communities"], summary: "List shared communities", security: [bearer] },
         post: { tags: ["Communities"], summary: "Create community (moderator+)", security: [bearer] },
       },
       "/api/communities/{slug}": { get: { tags: ["Communities"], summary: "Community detail", security: [bearer] } },

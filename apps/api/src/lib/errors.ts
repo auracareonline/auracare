@@ -38,9 +38,6 @@ export const accountSuspended = () =>
 export const accountRestricted = (message = "This account is restricted from this action.") =>
   new AppError(403, "ACCOUNT_RESTRICTED", message);
 
-export const ageRestricted = (message = "This content isn't available for your age group.") =>
-  new AppError(403, "AGE_RESTRICTED", message);
-
 export const consentRequired = (message = "Consent is required before continuing.") =>
   new AppError(403, "CONSENT_REQUIRED", message);
 

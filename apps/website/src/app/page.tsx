@@ -116,7 +116,7 @@ const fallbackFaqs = [
   },
   {
     q: "How do you keep younger members safe?",
-    a: "Communities are separated by age band, so minors are never placed in shared spaces with unknown adults. Under-13 accounts require verifiable guardian consent, and reporting and blocking are available to everyone from day one.",
+    a: "Community circles are shared by members aged 13 and over and are actively moderated, with reporting and blocking available from day one. Accounts under 18 require a guardian email and guardian consent, and under-13 accounts are not offered.",
   },
   {
     q: "What happens when I report something?",
@@ -443,7 +443,7 @@ export default async function HomePage() {
 
                 <ul className="grid gap-3 sm:grid-cols-2">
                   {[
-                    { t: "Age-separated spaces", d: "Minors never share circles with unknown adults.", icon: Lock },
+                    { t: "Shared, moderated circles", d: "Every circle is moderated, with reporting and blocking built in.", icon: Lock },
                     { t: "Private by default", d: "Journals are encrypted and staff never read them.", icon: ShieldCheck },
                     { t: "Human moderation", d: "Reports are reviewed by trained moderators.", icon: Users },
                     { t: "Audit trail", d: "Decisions are written to a tamper-evident chain.", icon: Compass },

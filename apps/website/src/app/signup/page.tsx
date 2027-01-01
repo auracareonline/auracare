@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Button, Checkbox, Field, Input } from "@auracare/ui";
+import { Button, Checkbox, Field, Input, Select } from "@auracare/ui";
 import { useAuth } from "@/lib/auth";
 import { ApiClientError } from "@/lib/api";
 import { AuthShell } from "@/components/auth-shell";
@@ -15,6 +15,7 @@ export default function SignupPage() {
     displayName: "",
     email: "",
     password: "",
+    accountType: "user" as "user" | "specialist",
     dateOfBirth: "",
     guardianEmail: "",
     acceptedTerms: false,
@@ -34,6 +35,8 @@ export default function SignupPage() {
     return age < 18 && age >= 13;
   }, [form.dateOfBirth]);
 
+  const showGuardianField = isMinor && form.accountType === "user";
+
   async function onSubmit(event: React.FormEvent) {
     event.preventDefault();
     setError(null);
@@ -45,9 +48,10 @@ export default function SignupPage() {
         password: form.password,
         displayName: form.displayName,
         dateOfBirth: form.dateOfBirth,
+        accountType: form.accountType,
         acceptedTerms: form.acceptedTerms,
         acceptedPrivacy: form.acceptedPrivacy,
-        ...(isMinor ? { guardianEmail: form.guardianEmail, isGuardianConsent: true } : {}),
+        ...(showGuardianField ? { guardianEmail: form.guardianEmail, isGuardianConsent: true } : {}),
       });
       router.push("/dashboard");
     } catch (err) {
@@ -99,6 +103,25 @@ export default function SignupPage() {
           />
         </Field>
 
+        <Field
+          label="Account type"
+          htmlFor="accountType"
+          hint="Choose Specialist if you are a counsellor or wellbeing professional. Specialist accounts are reviewed before they can be booked."
+          error={fieldErrors.accountType}
+          required
+        >
+          <Select
+            id="accountType"
+            value={form.accountType}
+            onChange={(e) =>
+              setForm({ ...form, accountType: e.target.value as "user" | "specialist" })
+            }
+          >
+            <option value="user">Normal user (student or adult)</option>
+            <option value="specialist">Specialist (counsellor or wellbeing professional)</option>
+          </Select>
+        </Field>
+
         <Field label="Email" htmlFor="email" error={fieldErrors.email} required>
           <Input
             id="email"
@@ -132,7 +155,7 @@ export default function SignupPage() {
         <Field
           label="Date of birth"
           htmlFor="dateOfBirth"
-          hint="We use this only to place you in an age-appropriate community."
+          hint="We use this to confirm you meet the minimum age for your account type."
           error={fieldErrors.dateOfBirth}
           required
         >
@@ -145,7 +168,14 @@ export default function SignupPage() {
           />
         </Field>
 
-        {isMinor && (
+        {form.accountType === "specialist" && (
+          <p className="rounded-md border border-border bg-lavender-soft/70 px-4 py-3 text-xs leading-5 text-muted-foreground">
+            Specialist accounts are for adults aged 18 and over. Your profile starts as pending review
+            and cannot be booked until our team verifies it.
+          </p>
+        )}
+
+        {showGuardianField && (
           <div className="rounded-md border border-border bg-lavender-soft/70 p-4">
             <Field
               label="Guardian email"
@@ -214,8 +244,8 @@ export default function SignupPage() {
         </Button>
 
         <p className="pt-1 text-center text-xs leading-5 text-muted-foreground">
-          AuraCare is for people aged 13 and over. We do not currently offer accounts to children
-          under 13.
+          AuraCare is for people aged 13 and over. Specialist accounts are for adults aged 18 and
+          over. We do not currently offer accounts to children under 13.
         </p>
       </form>
     </AuthShell>

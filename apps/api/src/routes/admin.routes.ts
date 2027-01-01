@@ -379,7 +379,6 @@ adminRouter.get(
         name: c.name,
         description: c.description,
         category: c.category,
-        ageBands: c.ageBands,
         isArchived: c.isArchived,
         memberCount: c._count.memberships,
         postCount: c._count.posts,

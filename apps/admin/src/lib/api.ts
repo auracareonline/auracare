@@ -256,7 +256,6 @@ export const api = {
           name: string;
           description: string;
           category: string;
-          ageBands: string[];
           isArchived: boolean;
           memberCount: number;
           postCount: number;

@@ -160,7 +160,7 @@ function GuardianConsentInner() {
         </p>
         <p className="mb-2">What you are agreeing to:</p>
         <ul className="mb-3 list-disc space-y-1 pl-5">
-          <li>Moderated communities, separated by age group.</li>
+          <li>Moderated communities shared by all members aged 13 and over.</li>
           <li>Private reflection tools that staff cannot read.</li>
           <li>No direct messaging between members.</li>
           <li>Reporting and safeguarding routes if something goes wrong.</li>

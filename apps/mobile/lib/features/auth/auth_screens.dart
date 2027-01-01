@@ -12,7 +12,7 @@ class WelcomeScreen extends StatelessWidget {
   static const _points = [
     (
       'Communities that fit',
-      'Topic-based peer support, moderated, and separated by age so you are never in the wrong room.',
+      'Topic-based peer support, moderated, and open to members aged 13 and over.',
     ),
     (
       'Say how you want to be supported',
@@ -409,6 +409,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   final _dob = TextEditingController();
   final _guardian = TextEditingController();
 
+  String _accountType = 'user';
   bool _acceptedTerms = false;
   bool _acceptedPrivacy = false;
   String? _error;
@@ -473,6 +474,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     return age != null && age >= 13 && age < 18;
   }
 
+  /// Guardian details are only collected for normal user accounts under 18.
+  /// Specialist accounts are adult-only and are rejected below 18.
+  bool get _showGuardian => _isMinor && _accountType == 'user';
+
   /// Whether the entered date of birth is usable.
   ///
   /// A date in the future or an age under 13 must block submission. Previously
@@ -481,7 +486,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   /// skipping the consent step the screen itself says is mandatory.
   bool get _dobAcceptable {
     final age = _age;
-    return age != null && age >= 13 && age < 120;
+    if (age == null || age < 13 || age >= 120) return false;
+    if (_accountType == 'specialist' && age < 18) return false;
+    return true;
   }
 
   /// Message explaining why the date of birth blocks submission, if it does.
@@ -491,6 +498,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     if (age == null) return 'Enter your date of birth as YYYY-MM-DD.';
     if (age < 13) return 'AuraCare is for people aged 13 and over.';
     if (age >= 120) return 'Please check that date of birth.';
+    if (_accountType == 'specialist' && age < 18) {
+      return 'Specialist accounts are for adults aged 18 and over.';
+    }
     return null;
   }
 
@@ -501,7 +511,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       _dobAcceptable &&
       _acceptedTerms &&
       _acceptedPrivacy &&
-      (!_isMinor || _guardian.text.contains('@'));
+      (!_showGuardian || _guardian.text.contains('@'));
 
   Future<void> _submit() async {
     setState(() {
@@ -519,7 +529,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             dateOfBirth: _dob.text.trim(),
             acceptedTerms: _acceptedTerms,
             acceptedPrivacy: _acceptedPrivacy,
-            guardianEmail: _isMinor ? _guardian.text : null,
+            accountType: _accountType,
+            guardianEmail: _showGuardian ? _guardian.text : null,
           );
       if (!mounted) return;
       if (success) {
@@ -571,6 +582,51 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             ),
             const SizedBox(height: AuraSpace.lg),
             AuraField(
+              label: 'Account type',
+              hint: 'Choose Specialist if you are a counsellor or wellbeing professional. Specialist accounts must be 18+ and are reviewed before booking.',
+              required: true,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: AuraSpace.lg),
+                decoration: BoxDecoration(
+                  color: AuraColors.card,
+                  borderRadius: BorderRadius.circular(AuraRadius.md),
+                  border: Border.all(color: AuraColors.border),
+                ),
+                child: DropdownButtonHideUnderline(
+                  child: DropdownButton<String>(
+                    key: const Key('account-type-dropdown'),
+                    value: _accountType,
+                    isExpanded: true,
+                    dropdownColor: AuraColors.card,
+                    borderRadius: BorderRadius.circular(AuraRadius.md),
+                    style: const TextStyle(
+                      fontFamily: 'Manrope',
+                      fontSize: 15,
+                      color: AuraColors.foreground,
+                    ),
+                    items: const [
+                      DropdownMenuItem(
+                        value: 'user',
+                        child: Text('Normal user (student or adult)'),
+                      ),
+                      DropdownMenuItem(
+                        value: 'specialist',
+                        child: Text(
+                          'Specialist (counsellor or wellbeing professional)',
+                        ),
+                      ),
+                    ],
+                    onChanged: (value) {
+                      if (value != null) {
+                        setState(() => _accountType = value);
+                      }
+                    },
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: AuraSpace.lg),
+            AuraField(
               label: 'Email',
               required: true,
               child: AuraInput(
@@ -595,7 +651,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             const SizedBox(height: AuraSpace.lg),
             AuraField(
               label: 'Date of birth',
-              hint: 'Format: YYYY-MM-DD. Used only to place you in an age-appropriate community.',
+              hint: 'Format: YYYY-MM-DD. Used to confirm your age group and account eligibility.',
               required: true,
               // Inline error so a disabled submit button always has a visible
               // reason instead of looking unresponsive.
@@ -606,7 +662,16 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 keyboardType: TextInputType.datetime,
               ),
             ),
-            if (_isMinor) ...[
+            if (_accountType == 'specialist') ...[
+              const SizedBox(height: AuraSpace.lg),
+              const AuraNotice(
+                message:
+                    'Specialist accounts are for adults aged 18 and over. '
+                    'Your profile starts as pending review and cannot be booked '
+                    'until our team verifies it.',
+              ),
+            ],
+            if (_showGuardian) ...[
               const SizedBox(height: AuraSpace.lg),
               AuraCard(
                 color: AuraColors.background,

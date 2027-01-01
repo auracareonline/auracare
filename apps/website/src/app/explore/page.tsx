@@ -28,7 +28,7 @@ const MODULES = [
     lead: "Topic-based communities where young people can connect with others who share similar everyday experiences.",
     body: [
       "Communities built around what you're actually dealing with: academic pressure, friendships, career uncertainty, personal growth, student life, and everyday challenges.",
-      "Every circle has written guidelines, an assigned moderator, and an age-appropriate membership. Adults and minors are never placed in the same space.",
+      "Every circle has written guidelines, an assigned moderator, and is open to all members aged 13 and over. Reporting and blocking are available in every space.",
     ],
     points: [
       "View, join and leave circles",

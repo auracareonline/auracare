@@ -54,7 +54,6 @@ export interface CommunitySummary {
   name: string;
   description: string;
   category: string;
-  ageBands: AgeBand[];
   memberCount: number;
   postCount: number;
   isMember: boolean;

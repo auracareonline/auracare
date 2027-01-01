@@ -106,7 +106,6 @@ beforeAll(async () => {
       name: "Sync Circle",
       description: "Cross-platform sync tests",
       category: "Test",
-      ageBands: ["adult"],
       guidelines: ["Be kind"],
     },
   });

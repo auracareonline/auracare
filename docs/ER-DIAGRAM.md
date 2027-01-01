@@ -133,7 +133,6 @@ erDiagram
         string name
         string description
         string category
-        enum[] ageBands
         string[] guidelines
         bool isArchived
     }

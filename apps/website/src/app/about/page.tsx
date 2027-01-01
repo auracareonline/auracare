@@ -19,8 +19,8 @@ const principles = [
   },
   {
     icon: Users,
-    title: "Age-appropriate by design",
-    text: "Adults and minors never share a community. Younger members get smaller, more closely moderated spaces.",
+    title: "Safety in every shared space",
+    text: "Communities are open to members aged 13 and over, with active moderation, reporting and blocking built into every circle.",
   },
   {
     icon: Compass,
@@ -45,7 +45,7 @@ const narratives = [
   },
   {
     heading: "How we think about safety",
-    body: "Safety is not a feature we added later. It shapes the architecture: journals are encrypted and unreadable by staff, minors are placed in separate moderated communities, every moderation action is recorded in a tamper-evident log, and all essential safety tools are free on every plan.",
+    body: "Safety is not a feature we added later. It shapes the architecture: journals are encrypted and unreadable by staff, communities are actively moderated with reporting and blocking, every moderation action is recorded in a tamper-evident log, and all essential safety tools are free on every plan.",
   },
   {
     heading: "Where we are headed",

@@ -145,9 +145,9 @@ async function main() {
   }
 
   // ── Communities ────────────────────────────────────────────
-  // SAFEGUARDING: every community is either an adult environment or a minor
-  // environment. They are never mixed, so minors cannot meet unknown adults
-  // in a shared space.
+  // AuraCircles are shared by all members aged 13 and over. Safety comes from
+  // moderation, reporting and blocking rather than from splitting the circles
+  // by age.
   const communityDefs = [
     {
       slug: "academic-pressure",
@@ -155,7 +155,6 @@ async function main() {
       description:
         "A calmer space to talk about exams, deadlines, expectations and the pressure to always achieve more.",
       category: "Academic pressure",
-      ageBands: ["adult"] as AgeBand[],
     },
     {
       slug: "friendships",
@@ -163,7 +162,6 @@ async function main() {
       description:
         "Navigating making friends, losing them, drifting apart, and finding people who genuinely get you.",
       category: "Friendships",
-      ageBands: ["adult"] as AgeBand[],
     },
     {
       slug: "career-uncertainty",
@@ -171,52 +169,24 @@ async function main() {
       description:
         "For anyone unsure about their path — changing direction, first jobs, rejections and second chances.",
       category: "Career uncertainty",
-      ageBands: ["adult"] as AgeBand[],
     },
     {
       slug: "personal-growth",
       name: "Personal Growth",
       description: "Small steps, honest reflections and celebrating progress that only you can see.",
       category: "Personal growth",
-      ageBands: ["adult"] as AgeBand[],
     },
     {
       slug: "student-life",
       name: "Student Life",
       description: "Hostel life, homesickness, new cities, and finding your rhythm away from home.",
       category: "Student life",
-      ageBands: ["adult"] as AgeBand[],
     },
     {
       slug: "everyday-challenges",
       name: "Everyday Challenges",
       description: "The ordinary hard days. You do not need a big reason to need someone to listen.",
       category: "Everyday challenges",
-      ageBands: ["adult"] as AgeBand[],
-    },
-    {
-      slug: "teen-academic-pressure",
-      name: "Teen Space · School Pressure",
-      description:
-        "A moderated, age-restricted circle for members aged 16–17 navigating school, exams and expectations.",
-      category: "Academic pressure",
-      ageBands: ["teen_16_17"] as AgeBand[],
-    },
-    {
-      slug: "teen-everyday",
-      name: "Teen Space · Everyday Life",
-      description:
-        "For members aged 13–15. A smaller, closely moderated space for the ordinary hard days.",
-      category: "Everyday challenges",
-      ageBands: ["teen_13_15"] as AgeBand[],
-    },
-    {
-      slug: "teen-friendships",
-      name: "Teen Space · Friendships",
-      description:
-        "For members aged 16–17: friendships, groups, falling out and finding your people.",
-      category: "Friendships",
-      ageBands: ["teen_16_17"] as AgeBand[],
     },
   ];
 
@@ -324,8 +294,8 @@ async function main() {
 
   await join(aria.id, ["academic-pressure", "personal-growth", "student-life"]);
   await join(kabir.id, ["career-uncertainty", "everyday-challenges"]);
-  await join(diya.id, ["teen-everyday"]);
-  await join(reyansh.id, ["teen-friendships", "student-life", "everyday-challenges"]);
+  await join(diya.id, ["everyday-challenges", "academic-pressure"]);
+  await join(reyansh.id, ["friendships", "student-life", "everyday-challenges"]);
   for (let i = 0; i < extraUsers.length; i++) {
     const slugs = i % 3 === 0
       ? ["academic-pressure", "personal-growth"]
@@ -338,8 +308,7 @@ async function main() {
   await prisma.communityModerator.createMany({
     data: [
       { communityId: communities["academic-pressure"].id, userId: moderator.id },
-      { communityId: communities["teen-everyday"].id, userId: moderator.id },
-      { communityId: communities["teen-friendships"].id, userId: moderator.id },
+      { communityId: communities["friendships"].id, userId: moderator.id },
       { communityId: communities["everyday-challenges"].id, userId: moderator.id },
     ],
     skipDuplicates: true,
@@ -355,7 +324,7 @@ async function main() {
       supportPreference: "listen" as const,
     },
     {
-      slug: "teen-academic-pressure",
+      slug: "academic-pressure",
       authorId: diya.id,
       title: "How do you talk to parents about grades?",
       body: "I got a result I'm not proud of. My parents are supportive in theory but I'm scared to tell them. Has anyone found a way to have this conversation that doesn't end in a lecture?",
@@ -390,14 +359,14 @@ async function main() {
       supportPreference: "suggestions" as const,
     },
     {
-      slug: "teen-everyday",
+      slug: "everyday-challenges",
       authorId: diya.id,
       title: "The day was fine and I still feel heavy",
       body: "Nothing went wrong. That's almost what makes it confusing. Just needed to say it somewhere.",
       supportPreference: "listen" as const,
     },
     {
-      slug: "teen-everyday",
+      slug: "everyday-challenges",
       authorId: diya.id,
       title: "A reminder for anyone in the small hours",
       body: "Whatever you're worried about tonight, it's allowed to feel big. Be gentle with your tomorrow self.",
@@ -530,7 +499,7 @@ async function main() {
     { userId: aria.id, amount: 15, reason: "constructive_contribution" as const, note: "Practical suggestion that matched 'practical suggestions'." },
     { userId: aria.id, amount: 8, reason: "community_appreciation" as const, note: "Appreciated by peers in Personal Growth." },
     { userId: kabir.id, amount: 10, reason: "kindness_badge" as const, note: "Listened without offering unsolicited advice." },
-    { userId: diya.id, amount: 12, reason: "constructive_contribution" as const, note: "Supportive peer reply in Teen Space." },
+    { userId: diya.id, amount: 12, reason: "constructive_contribution" as const, note: "Supportive peer reply in AuraCircles." },
     { userId: reyansh.id, amount: 6, reason: "participation_milestone" as const, note: "Steady, kind presence over four weeks." },
   ];
   for (const p of pointDefs) {
@@ -681,7 +650,7 @@ async function main() {
       { userId: aria.id, type: "membership", title: "AuraPlus active", body: "Your AuraPlus access is active. Workshop bookings open now." },
       { userId: aria.id, type: "platform_update", title: "Welcome to AuraCare", body: "Thanks for being here. You deserve to be heard." },
       { userId: kabir.id, type: "workshop_announcement", title: "Workshop: Talking to family", body: "AuraPlus workshop on 14 days from now." },
-      { userId: diya.id, type: "system", title: "Your safety settings", body: "You're in the teen community space. Report anything that feels off." },
+      { userId: diya.id, type: "system", title: "Your safety settings", body: "AuraCircles are shared, moderated spaces. Report anything that feels off." },
     ],
   });
 

@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  AGE_BAND_LABEL,
   Avatar,
   Badge,
   Button,
@@ -116,7 +117,7 @@ export default function UsersPage() {
             aria-label="Filter by role"
           >
             <option value="">All roles</option>
-            <option value="user">Members</option>
+            <option value="user">Normal users</option>
             <option value="moderator">Moderators</option>
             <option value="specialist">Specialists</option>
             <option value="super_admin">Super Admins</option>
@@ -220,7 +221,7 @@ export default function UsersPage() {
                   </td>
                   <td>
                     <Badge tone={ROLE_TONE[u.role] ?? "neutral"}>
-                      {u.role.replace("_", " ")}
+                      {u.role === "user" ? "normal user" : u.role.replace("_", " ")}
                     </Badge>
                   </td>
                   <td>
@@ -273,7 +274,7 @@ export default function UsersPage() {
               <dl className="grid grid-cols-2 gap-3 rounded-lg bg-lavender-soft/60 p-4 text-xs">
                 <div>
                   <dt className="text-muted-foreground">Age band</dt>
-                  <dd className="mt-0.5 font-medium text-foreground">{selectedUser.ageBand}</dd>
+                  <dd className="mt-0.5 font-medium text-foreground">{AGE_BAND_LABEL[selectedUser.ageBand] ?? selectedUser.ageBand}</dd>
                 </div>
                 <div>
                   <dt className="text-muted-foreground">Email verified</dt>

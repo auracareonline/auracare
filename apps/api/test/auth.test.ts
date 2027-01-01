@@ -48,8 +48,17 @@ function dobForAge(age: number): string {
   return d.toISOString().slice(0, 10);
 }
 
+let registerIpCounter = 0;
+function postRegister(payload: Record<string, unknown>) {
+  // Registration is rate-limited per IP; give each test request its own address
+  // so the suite does not hit the 10-per-hour limiter.
+  registerIpCounter += 1;
+  const ip = `10.1.${Math.floor(registerIpCounter / 250)}.${(registerIpCounter % 250) + 1}`;
+  return request(app).post("/api/auth/register").set("X-Forwarded-For", ip).send(payload);
+}
+
 async function registerUser(email: string, age = 22, displayName = "Test Member") {
-  const res = await request(app).post("/api/auth/register").send({
+  const res = await postRegister({
     email,
     password: PASSWORD,
     displayName,
@@ -89,7 +98,7 @@ describe("Authentication", () => {
   });
 
   it("assigns teen age bands and requires guardian email", async () => {
-    const withoutGuardian = await request(app).post("/api/auth/register").send({
+    const withoutGuardian = await postRegister({
       email: "teen-noguardian@test.dev",
       password: PASSWORD,
       displayName: "Teen",
@@ -104,8 +113,63 @@ describe("Authentication", () => {
     expect(res.body.data.user.ageBand).toBe("teen_13_15");
   });
 
+  it("registers a specialist account with a pending specialist profile", async () => {
+    const res = await postRegister({
+      email: "specialist.signup@test.dev",
+      password: PASSWORD,
+      displayName: "Dr. Signup",
+      dateOfBirth: dobForAge(34),
+      accountType: "specialist",
+      acceptedTerms: true,
+      acceptedPrivacy: true,
+    });
+    expect(res.status).toBe(201);
+    expect(res.body.data.user.role).toBe("specialist");
+
+    const user = await prisma.user.findUnique({
+      where: { email: "specialist.signup@test.dev" },
+      include: { specialistProfile: true },
+    });
+    expect(user?.role).toBe("specialist");
+    expect(user?.specialistProfile?.status).toBe("pending_review");
+    expect(user?.specialistProfile?.isDemo).toBe(false);
+  });
+
+  it("refuses a specialist account for an under-18 date of birth", async () => {
+    const res = await postRegister({
+      email: "teen-specialist@test.dev",
+      password: PASSWORD,
+      displayName: "Teen Specialist",
+      dateOfBirth: dobForAge(16),
+      accountType: "specialist",
+      acceptedTerms: true,
+      acceptedPrivacy: true,
+      guardianEmail: "guardian@test.dev",
+    });
+    expect(res.status).toBe(400);
+  });
+
+  it("rejects unknown account types at signup", async () => {
+    const res = await postRegister({
+      email: "admin-attempt@test.dev",
+      password: PASSWORD,
+      displayName: "Admin Attempt",
+      dateOfBirth: dobForAge(30),
+      accountType: "super_admin",
+      acceptedTerms: true,
+      acceptedPrivacy: true,
+    });
+    expect(res.status).toBe(400);
+  });
+
+  it("defaults ordinary signups to the normal user role", async () => {
+    const res = await registerUser("normal.default@test.dev", 26, "Normal Default");
+    expect(res.status).toBe(201);
+    expect(res.body.data.user.role).toBe("user");
+  });
+
   it("refuses registration for children under 13", async () => {
-    const res = await request(app).post("/api/auth/register").send({
+    const res = await postRegister({
       email: "child@test.dev",
       password: PASSWORD,
       displayName: "Child",
@@ -121,7 +185,7 @@ describe("Authentication", () => {
     const dup = await registerUser("adult1@test.dev", 24);
     expect(dup.status).toBe(409);
 
-    const weak = await request(app).post("/api/auth/register").send({
+    const weak = await postRegister({
       email: "weak@test.dev",
       password: "short",
       displayName: "Weak",

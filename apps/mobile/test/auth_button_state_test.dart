@@ -42,6 +42,10 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  Finder inputWithPlaceholder(String placeholder) => find.byWidgetPredicate(
+    (w) => w is AuraInput && w.placeholder == placeholder,
+  );
+
   group('Login form', () {
     testWidgets('sign in stays disabled until both fields have content', (
       tester,
@@ -74,11 +78,18 @@ void main() {
     ) async {
       await pumpScreen(tester, const RegisterScreen());
 
-      final fields = find.byType(AuraInput);
-      await tester.enterText(fields.at(0), 'Aria');
-      await tester.enterText(fields.at(1), 'new.member@example.com');
-      await tester.enterText(fields.at(2), 'AuraCare!Demo1');
-      await tester.enterText(fields.at(3), '1999-04-02');
+      final dob = inputWithPlaceholder('2004-06-15');
+      await tester.enterText(inputWithPlaceholder('Aria'), 'Aria');
+      await tester.enterText(
+        inputWithPlaceholder('you@example.com'),
+        'new.member@example.com',
+      );
+      await tester.enterText(
+        inputWithPlaceholder('••••••••••'),
+        'AuraCare!Demo1',
+      );
+      await reveal(tester, dob);
+      await tester.enterText(dob, '1999-04-02');
       await tester.pump();
 
       // Anchor each checkbox to its label: the list builds lazily, so a
@@ -117,17 +128,52 @@ void main() {
       );
     });
 
+    testWidgets('specialist signup requires an adult date of birth', (
+      tester,
+    ) async {
+      await pumpScreen(tester, const RegisterScreen());
+
+      final dropdown = find.byKey(const Key('account-type-dropdown'));
+      expect(dropdown, findsOneWidget);
+      expect(find.text('Normal user (student or adult)'), findsOneWidget);
+
+      await tester.tap(dropdown);
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.text('Specialist (counsellor or wellbeing professional)').last,
+      );
+      await tester.pumpAndSettle();
+
+      final dob = inputWithPlaceholder('2004-06-15');
+      await reveal(tester, dob);
+      await tester.enterText(dob, '2010-05-20');
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Specialist accounts are for adults aged 18 and over.'),
+        findsOneWidget,
+        reason: 'an under-18 specialist account must be blocked in the UI',
+      );
+    });
+
     testWidgets('a minor must add a guardian email before submitting', (
       tester,
     ) async {
       // 2010 -> under 18, so the guardian field appears and gates submission.
       await pumpScreen(tester, const RegisterScreen());
 
-      final fields = find.byType(AuraInput);
-      await tester.enterText(fields.at(0), 'Diya');
-      await tester.enterText(fields.at(1), 'teen.member@example.com');
-      await tester.enterText(fields.at(2), 'AuraCare!Demo1');
-      await tester.enterText(fields.at(3), '2010-05-20');
+      final dob = inputWithPlaceholder('2004-06-15');
+      await tester.enterText(inputWithPlaceholder('Aria'), 'Diya');
+      await tester.enterText(
+        inputWithPlaceholder('you@example.com'),
+        'teen.member@example.com',
+      );
+      await tester.enterText(
+        inputWithPlaceholder('••••••••••'),
+        'AuraCare!Demo1',
+      );
+      await reveal(tester, dob);
+      await tester.enterText(dob, '2010-05-20');
       await tester.pumpAndSettle();
 
       final terms = find.descendant(

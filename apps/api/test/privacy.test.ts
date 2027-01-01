@@ -92,9 +92,8 @@ beforeAll(async () => {
     data: {
       slug: "adult-circle",
       name: "Adult Circle",
-      description: "Adults only",
+      description: "Shared test circle one",
       category: "Test",
-      ageBands: ["adult"],
       guidelines: ["Be kind"],
     },
   });
@@ -104,9 +103,8 @@ beforeAll(async () => {
     data: {
       slug: "teen-16-circle",
       name: "Teen 16 Circle",
-      description: "16-17 only",
+      description: "Shared test circle two",
       category: "Test",
-      ageBands: ["teen_16_17"],
       guidelines: ["Be kind"],
     },
   });
@@ -153,65 +151,62 @@ afterAll(async () => {
   await prisma.$disconnect();
 });
 
-describe("Age-based community isolation", () => {
-  it("shows adults only adult communities", async () => {
-    const res = await request(app).get("/api/communities").set("Authorization", `Bearer ${adultToken}`);
-    expect(res.status).toBe(200);
-    const names = res.body.data.map((c: { name: string }) => c.name);
-    expect(names).toContain("Adult Circle");
-    expect(names).not.toContain("Teen 16 Circle");
+describe("Shared communities", () => {
+  it("shows the same communities to adults and minors", async () => {
+    const adultRes = await request(app).get("/api/communities").set("Authorization", `Bearer ${adultToken}`);
+    const teenRes = await request(app).get("/api/communities").set("Authorization", `Bearer ${teenToken}`);
+    expect(adultRes.status).toBe(200);
+    expect(teenRes.status).toBe(200);
+    const adultNames = adultRes.body.data.map((c: { name: string }) => c.name);
+    const teenNames = teenRes.body.data.map((c: { name: string }) => c.name);
+    expect(adultNames).toContain("Adult Circle");
+    expect(adultNames).toContain("Teen 16 Circle");
+    expect(teenNames).toEqual(expect.arrayContaining(["Adult Circle", "Teen 16 Circle"]));
   });
 
-  it("shows a 16-year-old only their teen space", async () => {
-    const res = await request(app).get("/api/communities").set("Authorization", `Bearer ${teenToken}`);
-    const names = res.body.data.map((c: { name: string }) => c.name);
-    expect(names).toContain("Teen 16 Circle");
-    expect(names).not.toContain("Adult Circle");
-  });
-
-  it("blocks a minor from reading an adult community directly", async () => {
-    const res = await request(app)
+  it("lets a minor read and join a community created for adults", async () => {
+    const detail = await request(app)
       .get("/api/communities/adult-circle")
       .set("Authorization", `Bearer ${teenToken}`);
-    expect(res.status).toBe(403);
-    expect(res.body.error.code).toBe("AGE_RESTRICTED");
-  });
+    expect(detail.status).toBe(200);
+    expect(detail.body.data).not.toHaveProperty("ageBands");
 
-  it("blocks a minor from joining an adult community", async () => {
-    const res = await request(app)
+    const join = await request(app)
       .post("/api/communities/adult-circle/join")
       .set("Authorization", `Bearer ${teenToken}`);
-    expect(res.status).toBe(403);
+    expect(join.status).toBe(201);
   });
 
-  it("blocks a 13-15 year old from a 16-17 community", async () => {
+  it("lets a 13-15 year old join a community used by older members", async () => {
     const token15 = await signIn("teen15@privacy.dev");
     const res = await request(app)
       .post("/api/communities/teen-16-circle/join")
       .set("Authorization", `Bearer ${token15}`);
-    expect(res.status).toBe(403);
+    expect(res.status).toBe(201);
   });
 
-  it("closes mixed adult+minor communities to everyone", async () => {
-    const mixed = await prisma.community.create({
-      data: {
-        slug: "mixed-circle",
-        name: "Mixed Circle",
-        description: "Misconfigured mixed audience",
+  it("creates new communities without an audience field", async () => {
+    const res = await request(app)
+      .post("/api/communities")
+      .set("Authorization", `Bearer ${moderatorToken}`)
+      .send({
+        slug: "shared-new-circle",
+        name: "Shared New Circle",
+        description: "A newly created community open to everyone.",
         category: "Test",
-        ageBands: ["adult", "teen_16_17"],
         guidelines: ["Be kind"],
-      },
-    });
+      });
+    expect(res.status).toBe(201);
+    expect(res.body.data).not.toHaveProperty("ageBands");
+
     const adult = await request(app)
-      .get(`/api/communities/${mixed.slug}`)
+      .get("/api/communities/shared-new-circle")
       .set("Authorization", `Bearer ${adultToken}`);
-    expect(adult.status).toBe(403);
     const teen = await request(app)
-      .get(`/api/communities/${mixed.slug}`)
+      .get("/api/communities/shared-new-circle")
       .set("Authorization", `Bearer ${teenToken}`);
-    expect(teen.status).toBe(403);
-    await prisma.community.delete({ where: { id: mixed.id } });
+    expect(adult.status).toBe(200);
+    expect(teen.status).toBe(200);
   });
 });
 
@@ -271,23 +266,23 @@ describe("Posts, support preferences and moderation", () => {
     expect(res.status).toBe(400);
   });
 
-  it("keeps teen posts out of the adult feed and vice versa", async () => {
+  it("shows posts from shared communities in every member's feed", async () => {
     const adultFeed = await request(app).get("/api/posts").set("Authorization", `Bearer ${adultToken}`);
     const adultTitles = adultFeed.body.data.items.map((p: { title: string }) => p.title);
     expect(adultTitles).toContain("Need someone to listen");
-    expect(adultTitles).not.toContain("Teen post");
+    expect(adultTitles).toContain("Teen post");
 
     const teenFeed = await request(app).get("/api/posts").set("Authorization", `Bearer ${teenToken}`);
     const teenTitles = teenFeed.body.data.items.map((p: { title: string }) => p.title);
     expect(teenTitles).toContain("Teen post");
-    expect(teenTitles).not.toContain("Need someone to listen");
+    expect(teenTitles).toContain("Need someone to listen");
   });
 
-  it("prevents reading a post outside your age band", async () => {
+  it("lets a minor read a post in a shared community", async () => {
     const res = await request(app)
       .get(`/api/posts/${adultPostId}`)
       .set("Authorization", `Bearer ${teenToken}`);
-    expect(res.status).toBe(403);
+    expect(res.status).toBe(200);
   });
 
   it("lets a moderator remove content and hides it from feeds", async () => {
@@ -300,20 +295,9 @@ describe("Posts, support preferences and moderation", () => {
         category: "harassment",
         reason: "This post feels targeted and unkind.",
       });
-    // A minor cannot even see the adult post, so reporting must fail
-    expect(report.status).toBe(400);
-
-    const adultReport = await request(app)
-      .post("/api/reports")
-      .set("Authorization", `Bearer ${adminToken}`)
-      .send({
-        targetType: "post",
-        targetId: adultPostId,
-        category: "harassment",
-        reason: "This post feels targeted and unkind.",
-      });
-    expect(adultReport.status).toBe(201);
-    const reportId = adultReport.body.data.id;
+    // Shared communities mean a minor can report content they can see.
+    expect(report.status).toBe(201);
+    const reportId = report.body.data.id;
 
     const decision = await request(app)
       .post("/api/moderation/decisions")

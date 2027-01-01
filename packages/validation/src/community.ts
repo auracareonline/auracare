@@ -36,7 +36,6 @@ export const createCommunitySchema = z.object({
   name: z.string().trim().min(3).max(80),
   description: z.string().trim().min(10).max(600),
   category: z.string().trim().min(2).max(60),
-  ageBands: z.array(z.enum(["under_13", "teen_13_15", "teen_16_17", "adult"])).min(1),
   guidelines: z.array(z.string().trim().min(5).max(300)).min(1).max(10),
 });
 

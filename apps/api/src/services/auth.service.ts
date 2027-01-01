@@ -38,6 +38,7 @@ interface RegisterInput {
   dateOfBirth: string;
   acceptedTerms: boolean;
   acceptedPrivacy: boolean;
+  accountType?: "user" | "specialist";
   guardianEmail?: string;
   isGuardianConsent?: boolean;
   ip?: string;
@@ -59,6 +60,13 @@ export async function register(input: RegisterInput): Promise<AuthSession> {
     ]);
   }
 
+  const accountType = input.accountType ?? "user";
+  if (accountType === "specialist" && isMinor) {
+    throw badRequest("Specialist accounts are for adults aged 18 and over.", [
+      { field: "dateOfBirth", message: "Specialist accounts are for adults aged 18 and over." },
+    ]);
+  }
+
   const passwordHash = await hashPassword(input.password);
   const emailVerifyToken = randomToken(32);
   /*
@@ -74,7 +82,27 @@ export async function register(input: RegisterInput): Promise<AuthSession> {
     data: {
       email: input.email,
       passwordHash,
-      role: "user",
+      role: accountType === "specialist" ? "specialist" : "user",
+      /*
+       * A specialist signup gets a linked Specialist profile immediately, in
+       * `pending_review`. That keeps the account usable in the specialist
+       * portal while guaranteeing it cannot be booked until a Super Admin
+       * verifies it — the public directory only lists verified, non-demo
+       * profiles as bookable.
+       */
+      ...(accountType === "specialist"
+        ? {
+            specialistProfile: {
+              create: {
+                displayName: input.displayName,
+                headline: "Specialist",
+                bio: "Specialist profile pending completion.",
+                status: "pending_review",
+                isDemo: false,
+              },
+            },
+          }
+        : {}),
       emailVerifyToken: sha256(emailVerifyToken),
       emailVerifyExpires: new Date(Date.now() + 24 * 60 * 60 * 1000),
       profile: {
@@ -171,7 +199,7 @@ export async function register(input: RegisterInput): Promise<AuthSession> {
     action: "auth.register",
     entityType: "User",
     entityId: user.id,
-    metadata: { ageBand, isMinor },
+    metadata: { ageBand, isMinor, accountType },
     ipHash: hashIdentifier(input.ip),
   });
 

@@ -2,17 +2,7 @@
 
 import * as React from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import {
-  AGE_BAND_LABEL,
-  Badge,
-  Button,
-  Card,
-  Field,
-  Input,
-  Select,
-  Skeleton,
-  Textarea,
-} from "@auracare/ui";
+import { Badge, Button, Card, Field, Input, Skeleton, Textarea } from "@auracare/ui";
 import { api, ApiClientError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { Archive, Plus, Users, X } from "lucide-react";
@@ -26,7 +16,6 @@ export default function CommunitiesPage() {
     name: "",
     description: "",
     category: "",
-    audience: "adult" as "adult" | "teen_13_15" | "teen_16_17",
     guidelines: "Be kind. Assume good intent, but take responsibility for impact.",
   });
   const [error, setError] = React.useState<string | null>(null);
@@ -44,8 +33,6 @@ export default function CommunitiesPage() {
         name: form.name,
         description: form.description,
         category: form.category || "General",
-        // Audience is deliberately single-band so minors and adults never mix
-        ageBands: [form.audience],
         guidelines: form.guidelines
           .split("\n")
           .map((g) => g.trim())
@@ -53,7 +40,7 @@ export default function CommunitiesPage() {
       }),
     onSuccess: () => {
       setShowCreate(false);
-      setForm({ slug: "", name: "", description: "", category: "", audience: "adult", guidelines: "Be kind. Assume good intent, but take responsibility for impact." });
+      setForm({ slug: "", name: "", description: "", category: "", guidelines: "Be kind. Assume good intent, but take responsibility for impact." });
       setError(null);
       void queryClient.invalidateQueries({ queryKey: ["admin-communities"] });
       void queryClient.invalidateQueries({ queryKey: ["admin-stats"] });
@@ -78,7 +65,8 @@ export default function CommunitiesPage() {
         <div>
           <h1 className="font-display text-2xl font-semibold tracking-tight text-foreground sm:text-[1.7rem]">AuraCircles</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Communities are single-audience by design. Adults and minors are never combined.
+            Communities are shared by every member aged 13 and over. Safety comes from moderation,
+            reporting and blocking.
           </p>
         </div>
         <Button size="sm" onClick={() => setShowCreate((v) => !v)}>
@@ -123,17 +111,6 @@ export default function CommunitiesPage() {
                 placeholder="Academic pressure"
               />
             </Field>
-            <Field label="Audience" htmlFor="audience" hint="Single band only — this is a safeguarding rule." required>
-              <Select
-                id="audience"
-                value={form.audience}
-                onChange={(e) => setForm({ ...form, audience: e.target.value as typeof form.audience })}
-              >
-                <option value="adult">Adults (18+)</option>
-                <option value="teen_16_17">16–17 only</option>
-                <option value="teen_13_15">13–15 only</option>
-              </Select>
-            </Field>
           </div>
           <div className="mt-4 space-y-4">
             <Field label="Description" htmlFor="description" required>
@@ -170,13 +147,6 @@ export default function CommunitiesPage() {
           Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-56" />)}
 
         {items.map((c) => {
-          const audience = c.ageBands.includes("adult")
-            ? "Adults"
-            : c.ageBands.includes("teen_13_15")
-              ? "13–15"
-              : c.ageBands.includes("teen_16_17")
-                ? "16–17"
-                : "Restricted";
           return (
             <Card key={c.id} className="flex flex-col !p-5">
               <div className="flex items-start justify-between gap-2">
@@ -187,7 +157,7 @@ export default function CommunitiesPage() {
                 {c.isArchived ? (
                   <Badge tone="neutral">Archived</Badge>
                 ) : (
-                  <Badge tone={c.ageBands.includes("adult") ? "lavender" : "warning"}>{audience}</Badge>
+                  <Badge tone="lavender">All ages</Badge>
                 )}
               </div>
 
@@ -211,7 +181,7 @@ export default function CommunitiesPage() {
               <div className="mt-auto flex items-center justify-between pt-4">
                 <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
                   <Users className="h-3 w-3" />
-                  {audienceLabel(c.ageBands)}
+                  Shared by all members
                 </span>
                 {!c.isArchived && (
                   <Button
@@ -238,11 +208,4 @@ export default function CommunitiesPage() {
       )}
     </div>
   );
-}
-
-function audienceLabel(bands: string[]) {
-  if (bands.includes("adult") && bands.length === 1) return "Adult environment";
-  if (bands.includes("teen_13_15")) return "Younger teen environment";
-  if (bands.includes("teen_16_17")) return "Older teen environment";
-  return `Bands: ${bands.map((b) => AGE_BAND_LABEL[b] ?? b).join(", ")}`;
 }

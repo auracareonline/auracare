@@ -215,7 +215,7 @@ export default function AdminOverviewPage() {
           <StatCard
             label="Minor members"
             value={s.minorUsers.toLocaleString("en-IN")}
-            hint="Age-isolated communities enforced"
+            hint="Shared communities for all ages"
             icon={<ShieldCheck className="size-5" />}
             tone="sky"
           />

@@ -109,23 +109,20 @@ Super Admin accounts cannot be modified through moderation or user-management en
 
 ## 5. Safeguarding architecture
 
-### 5.1 Age-band isolation
+### 5.1 Shared communities
 
-A community declares one or more age bands. The rule is enforced in one place —
-`canAccessCommunity()` in `apps/api/src/lib/age.ts`:
+AuraCircles are common to every authenticated member aged 13 and over; communities no longer
+carry an age-band audience. The API exposes the same list, detail, join, post, comment and report
+paths to adults and minors alike. Safety in shared spaces comes from:
 
-```ts
-if (hasAdult && hasMinorBand) return false;   // mixed audience → closed to everyone
-return communityAgeBands.includes(userAgeBand);
-```
+- Moderation, reporting and blocking on every surface, with safeguarding reports escalated.
+- Guardian consent required before an under-18 account can post.
+- No open member-to-member messaging; conversations exist only inside a confirmed specialist
+  session and remain visible to safeguarding.
+- Rate limits, audit logging and a tamper-evident moderation chain.
 
-Consequences:
-
-- Adults never see teen circles and vice versa.
-- A community misconfigured as `["adult", "teen_16_17"]` is **closed**, not silently shared.
-- The rule is applied to community lists, community detail, joining, posting, post reading,
-  comments **and** reporting — so a minor cannot probe for adult post IDs.
-- Registration requires a guardian email for under-18s and refuses under-13s entirely.
+Registration still refuses under-13s, requires a guardian email for under-18 normal users, and
+limits specialist signup to adults aged 18+.
 
 ### 5.2 Private journals
 
@@ -266,12 +263,12 @@ converted from the brand's OKLCH values to hex so all three platforms render ide
 | Suite | File | Covers |
 |---|---|---|
 | Authentication | `apps/api/test/auth.test.ts` | Registration, minor rules, login enumeration resistance, refresh rotation + reuse, password reset invalidation, forged JWTs |
-| Privacy & RBAC | `apps/api/test/privacy.test.ts` | Age isolation (incl. mixed-audience closure), support preference enforcement, moderation removal, journal encryption and owner-only access, moderator/financial separation, specialist booking gates, blocking |
+| Privacy & RBAC | `apps/api/test/privacy.test.ts` | Shared community access, support preference enforcement, moderation removal, journal encryption and owner-only access, moderator/financial separation, specialist booking gates, blocking |
 | Integration | `apps/api/test/integration.test.ts` | Cross-client identity, moderation propagation, membership sync, availability sync, appointment visibility, content publishing, preference-aware broadcasts, survey import, honest stats |
 | Flutter widgets | `apps/mobile/test/widget_test.dart` | Button states, badges, fields, error banners, empty states, theme tokens |
 | Flutter brand render | `apps/mobile/test/brand_render_test.dart` | Welcome screen renders the brand lockup and gradient-emphasis heading |
 | Flutter contract | `apps/mobile/test/api_contract_test.dart` | Every Dart model parses the exact API payload shape; support/report enums match the backend |
-| Flutter live | `apps/mobile/test/live_api_test.dart` | Flutter client signs in, reads the dashboard, enforces age isolation, and round-trips an encrypted journal against the running API |
+| Flutter live | `apps/mobile/test/live_api_test.dart` | Flutter client signs in, reads the dashboard, confirms shared communities, and round-trips an encrypted journal against the running API |
 
 **102 automated tests, all passing** (70 API + 32 Flutter). Plus `scripts/verify-integration.py`
 — **20 live checks** against the running stack.

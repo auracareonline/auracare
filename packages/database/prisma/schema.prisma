@@ -350,7 +350,6 @@ model Community {
   name        String
   description String
   category    String
-  ageBands    AgeBand[] @default([])
   guidelines  String[]  @default([])
   isArchived  Boolean   @default(false)
   createdAt   DateTime  @default(now())

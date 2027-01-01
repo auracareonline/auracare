@@ -166,14 +166,14 @@ export const mailer = {
     await deliver({
       to,
       subject: `Guardian consent for ${displayName}'s AuraCare account`,
-      text: `Hello,\n\n${displayName} has asked to join AuraCare, a peer-support platform for young people.\n\nWe ask guardians to review and approve accounts for members under 18. AuraCare provides moderated, age-restricted communities and private reflection tools. There is no open messaging: a member can only talk to a credential-verified specialist, inside a booked session, and our safeguarding team can read those conversations.\n\nReview and provide consent:\n${link}\n\nOnce you have consented, we will email you a separate link that lets you see which specialist sessions have been booked. You will not be able to read the conversations or the journal.\n\nIf you have questions, please use our website contact form.\n\n— AuraCare`,
+      text: `Hello,\n\n${displayName} has asked to join AuraCare, a peer-support platform for young people.\n\nWe ask guardians to review and approve accounts for members under 18. AuraCare provides moderated communities shared by members aged 13 and over, and private reflection tools. There is no open messaging: a member can only talk to a credential-verified specialist, inside a booked session, and our safeguarding team can read those conversations.\n\nReview and provide consent:\n${link}\n\nOnce you have consented, we will email you a separate link that lets you see which specialist sessions have been booked. You will not be able to read the conversations or the journal.\n\nIf you have questions, please use our website contact form.\n\n— AuraCare`,
       html: layout(
         heading("Guardian consent needed") +
           para(
             `${displayName} has asked to join AuraCare, a peer-support platform for young people.`,
           ) +
           para(
-            "We ask guardians to review and approve accounts for members under 18. AuraCare provides moderated, age-restricted communities and private reflection tools. There is no open messaging: a member can only talk to a credential-verified specialist, inside a booked session, and our safeguarding team can read those conversations.",
+            "We ask guardians to review and approve accounts for members under 18. AuraCare provides moderated communities shared by members aged 13 and over, and private reflection tools. There is no open messaging: a member can only talk to a credential-verified specialist, inside a booked session, and our safeguarding team can read those conversations.",
           ) +
           `<p style="margin:0 0 24px">${button(link, "Review and give consent")}</p>` +
           para(

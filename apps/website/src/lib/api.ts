@@ -511,7 +511,6 @@ export const api = {
         name: string;
         description: string;
         category: string;
-        ageBands: string[];
         memberCount: number;
         postCount: number;
         isMember: boolean;

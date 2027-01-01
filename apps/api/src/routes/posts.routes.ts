@@ -11,8 +11,7 @@ import { authenticate, requireActive } from "../middleware/auth.js";
 import { validate, validateQuery } from "../middleware/validate.js";
 import { asyncHandler } from "../middleware/error.js";
 import { ok, created, noContent, paginated } from "../lib/http.js";
-import { ageRestricted, forbidden, notFound } from "../lib/errors.js";
-import { canAccessCommunity } from "../lib/age.js";
+import { forbidden, notFound } from "../lib/errors.js";
 import { recordAudit } from "../lib/auditLog.js";
 import { writeLimiter } from "../middleware/rateLimit.js";
 
@@ -77,12 +76,13 @@ postsRouter.get(
     const user = req.user!;
     const excluded = await blockedIds(user.id);
 
-    // Only communities the user's age band may access are ever queried
+    // All active communities are shared by every member. An explicit
+    // communityId filter is still constrained to non-archived circles.
     const communities = await prisma.community.findMany({
       where: { isArchived: false, ...(query.communityId ? { id: query.communityId } : {}) },
-      select: { id: true, ageBands: true },
+      select: { id: true },
     });
-    const allowed = communities.filter((c) => canAccessCommunity(user.ageBand, c.ageBands)).map((c) => c.id);
+    const allowed = communities.map((c) => c.id);
 
     const where = {
       communityId: { in: allowed },
@@ -122,16 +122,13 @@ postsRouter.get(
     const post = await prisma.post.findUnique({
       where: { id: req.params.id },
       include: {
-        community: { select: { name: true, slug: true, ageBands: true } },
+        community: { select: { name: true, slug: true } },
         author: { include: { profile: true } },
         _count: { select: { comments: { where: { isRemoved: false } }, reactions: true } },
         reactions: { where: { userId: req.user!.id }, select: { id: true } },
       },
     });
     if (!post || post.isRemoved) throw notFound("That post is no longer available.");
-    if (!canAccessCommunity(req.user!.ageBand, post.community.ageBands)) {
-      throw ageRestricted();
-    }
     return ok(res, serializePost(post));
   }),
 );
@@ -144,9 +141,6 @@ postsRouter.post(
   asyncHandler(async (req, res) => {
     const community = await prisma.community.findUnique({ where: { id: req.body.communityId } });
     if (!community || community.isArchived) throw notFound("That community does not exist.");
-    if (!canAccessCommunity(req.user!.ageBand, community.ageBands)) {
-      throw ageRestricted("This community is not available for your age group.");
-    }
 
     // Posting requires joining the community
     const membership = await prisma.communityMembership.findUnique({
@@ -232,7 +226,6 @@ postsRouter.post(
       include: { community: true },
     });
     if (!post || post.isRemoved) throw notFound();
-    if (!canAccessCommunity(req.user!.ageBand, post.community.ageBands)) throw ageRestricted();
 
     const existing = await prisma.reaction.findUnique({
       where: { userId_postId_kind: { userId: req.user!.id, postId: post.id, kind: "appreciate" } },
@@ -257,10 +250,8 @@ postsRouter.get(
   asyncHandler(async (req, res) => {
     const post = await prisma.post.findUnique({
       where: { id: req.params.id },
-      include: { community: { select: { ageBands: true } } },
     });
     if (!post || post.isRemoved) throw notFound();
-    if (!canAccessCommunity(req.user!.ageBand, post.community.ageBands)) throw ageRestricted();
 
     const excluded = await blockedIds(req.user!.id);
     const comments = await prisma.comment.findMany({
@@ -296,7 +287,6 @@ postsRouter.post(
       include: { community: true },
     });
     if (!post || post.isRemoved) throw notFound();
-    if (!canAccessCommunity(req.user!.ageBand, post.community.ageBands)) throw ageRestricted();
 
     const comment = await prisma.comment.create({
       data: { postId: post.id, authorId: req.user!.id, body: req.body.body },
